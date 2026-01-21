@@ -52,7 +52,12 @@ export const AddTransactionModal = ({
         try {
           const price = await getInstrumentPrice(form.instrumentId, form.tradeDate);
           if (price !== undefined && price !== null) {
-            setForm(prev => ({ ...prev, price: price.toString() }));
+            // Если пришел объект с closePrice, берем его, иначе само значение
+            const priceValue = typeof price === 'object' && 'closePrice' in price 
+              ? (price as any).closePrice 
+              : price;
+            
+            setForm(prev => ({ ...prev, price: priceValue.toString() }));
           }
         } catch (err) {
           console.error('Failed to fetch price:', err);
@@ -66,10 +71,13 @@ export const AddTransactionModal = ({
   }, [form.instrumentId, form.tradeDate]);
 
   useEffect(() => {
-    if (!searchTerm?.trim() || form.instrumentId) {
-      if (!searchTerm?.trim()) setSearchResults([]);
+    if (!searchTerm?.trim()) {
+      setSearchResults([]);
+      setShowSuggestions(false);
       return;
     }
+    
+    if (form.instrumentId) return;
 
     const timer = setTimeout(async () => {
       setIsSearching(true);
@@ -85,7 +93,7 @@ export const AddTransactionModal = ({
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchTerm]);
+  }, [searchTerm, form.instrumentId]);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -107,7 +115,8 @@ export const AddTransactionModal = ({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (showSuggestions && !(e.target as HTMLElement).closest('.AddTransactionModal__autocomplete')) {
+      const target = e.target as HTMLElement;
+      if (showSuggestions && !target.closest('.AddTransactionModal__autocomplete')) {
         setShowSuggestions(false);
       }
     };
@@ -151,7 +160,7 @@ export const AddTransactionModal = ({
 
   const handleInstrumentSelect = (instrument: Instrument) => {
     setForm((prev) => ({ ...prev, instrumentId: instrument.id }));
-    setSearchTerm(instrument.ticker);
+    setSearchTerm(instrument.symbol);
     setSearchResults([]);
     setShowSuggestions(false);
   };
@@ -181,9 +190,13 @@ export const AddTransactionModal = ({
                         setForm(prev => ({ ...prev, instrumentId: '' }));
                       }
                     }}
-                    className="AddTransactionModal__input"
+                    onFocus={() => {
+                      setShowSuggestions(searchResults.length > 0);
+                    }}
+                    className={`AddTransactionModal__input ${form.instrumentId ? 'AddTransactionModal__input--readonly' : ''}`}
                     placeholder="e.g. AAPL"
                     disabled={isLoading}
+                    readOnly={!!form.instrumentId}
                     autoComplete="off"
                     required
                   />
@@ -210,9 +223,12 @@ export const AddTransactionModal = ({
                       <li
                         key={instrument.id}
                         className="AddTransactionModal__suggestion-item"
-                        onClick={() => handleInstrumentSelect(instrument)}
+                        onMouseDown={(e) => {
+                          e.preventDefault(); // Предотвращаем потерю фокуса инпутом
+                          handleInstrumentSelect(instrument);
+                        }}
                       >
-                        <span className="AddTransactionModal__suggestion-ticker">{instrument.ticker}</span>
+                        <span className="AddTransactionModal__suggestion-ticker">{instrument.symbol}</span>
                         <span className="AddTransactionModal__suggestion-name">{instrument.name}</span>
                       </li>
                     ))}
@@ -246,7 +262,7 @@ export const AddTransactionModal = ({
                   value={form.price}
                   onChange={(e) => handleChange('price', e.target.value)}
                   className="AddTransactionModal__input"
-                  disabled={isLoading || isFetchingPrice}
+                  disabled={isLoading}
                   required
                 />
                 {isFetchingPrice && <div className="AddTransactionModal__loading-spinner" />}

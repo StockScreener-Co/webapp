@@ -1,4 +1,5 @@
 import { apiFetch } from './apiClient';
+import { invalidateSearchCache } from './instrumentApi';
 
 export interface CreatePortfolioRequest {
   name: string;
@@ -39,8 +40,54 @@ export interface AssetDto {
 export interface PortfolioDetailsDto {
   id: string;
   name: string;
-  assetDtos: AssetDto[];
+  assets: AssetDto[];
 }
+
+export interface TransactionDto {
+  id: string;
+  quantity: number;
+  price: number;
+  tradeDate: string;
+  operationType: 'BUY' | 'SELL';
+}
+
+export interface UpdateTransactionRequest {
+  tradeDate?: string;
+  price?: number;
+  quantity?: number;
+}
+
+export const getPortfolioTransactions = async (portfolioId: string): Promise<TransactionDto[]> => {
+  const response = await apiFetch(`/portfolios/${portfolioId}/transactions`, {
+    method: 'GET',
+  });
+
+  return response.json();
+};
+
+export const deleteTransactions = async (portfolioId: string, transactionIds: string[]): Promise<void> => {
+  await apiFetch(`/portfolios/${portfolioId}/transactions`, {
+    method: 'DELETE',
+    body: JSON.stringify(transactionIds),
+  });
+};
+
+export const deleteTransaction = async (portfolioId: string, transactionId: string): Promise<void> => {
+  await apiFetch(`/portfolios/${portfolioId}/transaction/${transactionId}`, {
+    method: 'DELETE',
+  });
+};
+
+export const updateTransaction = async (
+  portfolioId: string,
+  transactionId: string,
+  payload: UpdateTransactionRequest
+): Promise<void> => {
+  await apiFetch(`/portfolios/${portfolioId}/transaction/${transactionId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+};
 
 export const createPortfolio = async (name: string): Promise<Portfolio> => {
   const response = await apiFetch('/portfolios', {
@@ -55,10 +102,25 @@ export const createTransaction = async (
   portfolioId: string,
   payload: TransactionRequestDto,
 ): Promise<void> => {
-  await apiFetch(`/portfolios/${portfolioId}/transactions`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  try {
+    await apiFetch(`/portfolios/${portfolioId}/transactions`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (error: any) {
+    // Если ошибка связана с невалидным instrumentId (404 или "not found"),
+    // инвалидируем кеш поиска, так как ID мог быть получен из устаревшего кеша
+    const errorMessage = error?.message?.toLowerCase() || '';
+    if (
+      errorMessage.includes('404') ||
+      errorMessage.includes('not found') ||
+      errorMessage.includes('instrument') ||
+      errorMessage.includes('entity')
+    ) {
+      invalidateSearchCache();
+    }
+    throw error;
+  }
 };
 
 export const getPortfolioDetails = async (id: string): Promise<PortfolioDetailsDto> => {
@@ -79,6 +141,21 @@ export const getMyPortfolios = async (): Promise<Portfolio[]> => {
 
 export const deleteAsset = async (portfolioId: string, assetId: string): Promise<void> => {
   await apiFetch(`/portfolios/${portfolioId}/asset/${assetId}`, {
+    method: 'DELETE',
+  });
+};
+
+export const updatePortfolio = async (id: string, name: string): Promise<Portfolio> => {
+  const response = await apiFetch(`/portfolios/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ name } as CreatePortfolioRequest),
+  });
+
+  return response.json();
+};
+
+export const deletePortfolio = async (id: string): Promise<void> => {
+  await apiFetch(`/portfolios/${id}`, {
     method: 'DELETE',
   });
 };

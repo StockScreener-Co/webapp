@@ -1,12 +1,14 @@
-import { useParams } from 'react-router-dom';
-import { useState, useEffect, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import './PortfolioPage.scss';
 import { AddTransactionModal, AddTransactionForm } from '../../components/AddTransactionModal/AddTransactionModal';
 import { ConfirmationModal } from '../../components/ConfirmationModal/ConfirmationModal';
-import { createTransaction, getPortfolioDetails, PortfolioDetailsDto, deleteAsset } from '../../api/portfolioApi';
+import { createTransaction, getPortfolioDetails, PortfolioDetailsDto, deleteAsset, updatePortfolio, deletePortfolio } from '../../api/portfolioApi';
+import { usePriceWebSocket } from '../../hooks/usePriceWebSocket';
 
 export const PortfolioPage = () => {
   const { id: portfolioId } = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [isTxLoading, setIsTxLoading] = useState(false);
@@ -17,10 +19,46 @@ export const PortfolioPage = () => {
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
 
+  const symbols = useMemo(() => {
+    return (portfolioDetails?.assets || []).map(a => a.symbol);
+  }, [portfolioDetails]);
+
+  const livePrices = usePriceWebSocket(symbols);
+
+  const updatedAssets = useMemo(() => {
+    if (!portfolioDetails?.assets) return [];
+    return portfolioDetails.assets.map(asset => {
+      const livePrice = livePrices[asset.symbol];
+      if (livePrice !== undefined && livePrice !== asset.currentPrice) {
+        const quantity = asset.quantity || 0;
+        const currentValue = livePrice * quantity;
+        const totalProfit = currentValue - (asset.costBasis || 0);
+        const totalProfitRate = asset.costBasis ? (totalProfit / asset.costBasis) : 0;
+        
+        return {
+          ...asset,
+          currentPrice: livePrice,
+          currentValue: currentValue,
+          totalProfit: totalProfit,
+          totalProfitRate: totalProfitRate
+        };
+      }
+      return asset;
+    });
+  }, [portfolioDetails?.assets, livePrices]);
+
   const [activeAssetMenu, setActiveAssetMenu] = useState<string | null>(null);
   const [assetToDelete, setAssetToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [isUpdatingName, setIsUpdatingName] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletingPortfolio, setIsDeletingPortfolio] = useState(false);
+
+  const editInputRef = useRef<HTMLInputElement>(null);
 
   const loadPortfolioDetails = useCallback(async () => {
     if (!portfolioId) return;
@@ -30,6 +68,7 @@ export const PortfolioPage = () => {
     try {
       const data = await getPortfolioDetails(portfolioId);
       setPortfolioDetails(data);
+      setNewName(data.name);
     } catch (err) {
       setDetailsError(err instanceof Error ? err.message : 'Failed to load portfolio details');
     } finally {
@@ -53,6 +92,21 @@ export const PortfolioPage = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [activeAssetMenu]);
+
+  useEffect(() => {
+    if (isEditingName && editInputRef.current) {
+      editInputRef.current.focus();
+    }
+  }, [isEditingName]);
+
+  useEffect(() => {
+    if (txSuccess) {
+      const timer = setTimeout(() => {
+        setTxSuccess(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [txSuccess]);
 
   const openTxModal = () => {
     setTxError(null);
@@ -82,6 +136,44 @@ export const PortfolioPage = () => {
       setDeleteError(err instanceof Error ? err.message : 'Failed to delete asset');
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleRename = async () => {
+    if (!portfolioId || !newName.trim() || newName === portfolioDetails?.name) {
+      setIsEditingName(false);
+      setNewName(portfolioDetails?.name || '');
+      return;
+    }
+
+    setIsUpdatingName(true);
+    try {
+      await updatePortfolio(portfolioId, newName.trim());
+      setIsEditingName(false);
+      window.dispatchEvent(new CustomEvent('portfolio-updated', { detail: { id: portfolioId, name: newName.trim() } }));
+      loadPortfolioDetails();
+    } catch (err) {
+      console.error('Failed to update portfolio name:', err);
+      setNewName(portfolioDetails?.name || '');
+      setIsEditingName(false);
+    } finally {
+      setIsUpdatingName(false);
+    }
+  };
+
+  const handleDeletePortfolio = async () => {
+    if (!portfolioId) return;
+
+    setIsDeletingPortfolio(true);
+    try {
+      await deletePortfolio(portfolioId);
+      setIsDeleteModalOpen(false);
+      window.dispatchEvent(new CustomEvent('portfolio-deleted', { detail: { id: portfolioId } }));
+      navigate('/');
+    } catch (err) {
+      console.error('Failed to delete portfolio:', err);
+    } finally {
+      setIsDeletingPortfolio(false);
     }
   };
 
@@ -151,35 +243,71 @@ export const PortfolioPage = () => {
     return (value * 100).toFixed(2) + '%';
   };
 
-  const totalNetWorth = portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.currentValue ?? 0), 0) || 0;
-  const totalCostBasis = portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.costBasis ?? 0), 0) || 0;
-  const totalProfit = portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.totalProfit ?? 0), 0) || 0;
+  const totalNetWorth = updatedAssets.reduce((sum, asset) => sum + (asset.currentValue ?? 0), 0);
+  const totalCostBasis = updatedAssets.reduce((sum, asset) => sum + (asset.costBasis ?? 0), 0);
+  const totalProfit = updatedAssets.reduce((sum, asset) => sum + (asset.totalProfit ?? 0), 0);
   const totalProfitRate = totalCostBasis > 0 ? (totalProfit / totalCostBasis) : 0;
 
   return (
-    <main className="PortfolioPage">
+    <main className="PortfolioPage" key={portfolioId}>
       {/* Portfolio Header Section */}
       <section className="PortfolioPage__header">
         <div className="container">
           <div className="PortfolioPage__header-content">
-            <div>
-              <div className="PortfolioPage__title-row">
-                <h1 className="PortfolioPage__title">{portfolioDetails?.name || 'Portfolio'}</h1>
+            <div className="PortfolioPage__header-main">
+              <div className="PortfolioPage__title-group">
+                {isEditingName ? (
+                  <input
+                    ref={editInputRef}
+                    className="PortfolioPage__title-input"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    onBlur={handleRename}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleRename();
+                      if (e.key === 'Escape') {
+                        setIsEditingName(false);
+                        setNewName(portfolioDetails?.name || '');
+                      }
+                    }}
+                    disabled={isUpdatingName}
+                  />
+                ) : (
+                  <>
+                    <h1 className="PortfolioPage__title">{portfolioDetails?.name || 'Portfolio'}</h1>
+                    <div className="PortfolioPage__header-actions">
+                      <button 
+                        className="PortfolioPage__header-action-btn"
+                        onClick={() => setIsEditingName(true)}
+                        title="Edit portfolio name"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                      </button>
+                      <button 
+                        className="PortfolioPage__header-action-btn PortfolioPage__header-action-btn--delete"
+                        onClick={() => setIsDeleteModalOpen(true)}
+                        title="Delete portfolio"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
-              <div className="PortfolioPage__subtitle">
-                <span className="PortfolioPage__badge">Active</span>
-                <span className="PortfolioPage__holdings-count">
-                  {portfolioDetails?.assetDtos.length || 0} assets
-                </span>
-              </div>
+              <button className="PortfolioPage__add-transaction-btn" onClick={openTxModal}>
+                Add Transaction
+              </button>
             </div>
-            <div className="PortfolioPage__actions">
-              <button className="PortfolioPage__btn PortfolioPage__btn--secondary">
-                Analytics
-              </button>
-              <button className="PortfolioPage__btn PortfolioPage__btn--secondary">
-                Transactions
-              </button>
+            <div className="PortfolioPage__subtitle">
+              <span className="PortfolioPage__holdings-count">
+                {portfolioDetails?.assets?.length || 0} assets
+              </span>
             </div>
           </div>
         </div>
@@ -219,7 +347,7 @@ export const PortfolioPage = () => {
               <p className="PortfolioPage__stat-label">Total Dividends</p>
               <div className="PortfolioPage__stat-change-row">
                 <p className="PortfolioPage__stat-value">
-                  ${formatCurrency(portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.dividendsTotal ?? 0), 0) || 0)}
+                  ${formatCurrency(updatedAssets.reduce((sum, asset) => sum + (asset.dividendsTotal ?? 0), 0))}
                 </p>
               </div>
             </div>
@@ -234,13 +362,6 @@ export const PortfolioPage = () => {
             <div className="PortfolioPage__holdings-header">
               <div className="PortfolioPage__holdings-title-group">
                 <h3 className="PortfolioPage__holdings-title">Holdings</h3>
-                <button 
-                  className="PortfolioPage__add-btn-small" 
-                  onClick={openTxModal}
-                  title="Add Transaction"
-                >
-                  +
-                </button>
               </div>
               <input
                 type="text"
@@ -257,7 +378,7 @@ export const PortfolioPage = () => {
                     <th className="PortfolioPage__table-right">Price</th>
                     <th className="PortfolioPage__table-right">Qty</th>
                     <th className="PortfolioPage__table-right">Avg Cost</th>
-                    <th className="PortfolioPage__table-right">Total Value</th>
+                    <th className="PortfolioPage__table-right">Total Value / Cost Basis</th>
                     <th className="PortfolioPage__table-right">Dividend yield</th>
                     <th className="PortfolioPage__table-right">Total Return</th>
                     <th className="PortfolioPage__table-right">Today</th>
@@ -265,7 +386,7 @@ export const PortfolioPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {(portfolioDetails?.assetDtos || []).map((asset) => (
+                  {updatedAssets.map((asset) => (
                     <tr key={asset.id}>
                       <td>
                         <div className="PortfolioPage__ticker-cell">
@@ -282,7 +403,10 @@ export const PortfolioPage = () => {
                       </td>
                       <td className="PortfolioPage__table-right">{asset.quantity}</td>
                       <td className="PortfolioPage__table-right">${formatCurrency(asset.averagePrice)}</td>
-                      <td className="PortfolioPage__table-right PortfolioPage__table-value">${formatCurrency(asset.currentValue)}</td>
+                      <td className="PortfolioPage__table-right PortfolioPage__table-value">
+                        <div>${formatCurrency((asset.currentPrice || 0) * asset.quantity)}</div>
+                        <div className="PortfolioPage__table-cost-basis">${formatCurrency(asset.costBasis)}</div>
+                      </td>
                       <td className="PortfolioPage__table-right">
                         <div className="PortfolioPage__table-yield">
                           {formatPercent(asset.dividendYieldRate)}
@@ -350,7 +474,7 @@ export const PortfolioPage = () => {
                       </td>
                     </tr>
                   ))}
-                  {(!portfolioDetails || portfolioDetails.assetDtos.length === 0) && (
+                  {updatedAssets.length === 0 && (
                     <tr>
                       <td colSpan={9} style={{ textAlign: 'center', padding: '2rem' }}>
                         No holdings yet. Add a transaction to see your assets.
@@ -361,7 +485,7 @@ export const PortfolioPage = () => {
               </table>
             </div>
             <div className="PortfolioPage__holdings-footer">
-              <span>Showing {portfolioDetails?.assetDtos.length || 0} holdings</span>
+              <span>Showing {updatedAssets.length} holdings</span>
               <div className="PortfolioPage__pagination">
                 <button className="PortfolioPage__pagination-btn" disabled>Previous</button>
                 <button className="PortfolioPage__pagination-btn" disabled>Next</button>
@@ -405,6 +529,17 @@ export const PortfolioPage = () => {
         confirmText="Delete"
         isLoading={isDeleting}
         isDanger={true}
+      />
+
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDeletePortfolio}
+        title="Delete Portfolio"
+        message={`Are you sure you want to delete the portfolio "${portfolioDetails?.name}"? This action cannot be undone and all data within this portfolio will be permanently removed.`}
+        confirmText="Delete Portfolio"
+        isDanger={true}
+        isLoading={isDeletingPortfolio}
       />
     </main>
   );

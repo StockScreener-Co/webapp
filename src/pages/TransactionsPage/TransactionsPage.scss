@@ -1,0 +1,206 @@
+@import '../../styles/variables';
+@import 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap';
+
+.TransactionsPage {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  min-height: calc(100vh - 120px);
+  background-color: $color-F5F5F5;
+  font-family: $font-family;
+
+  &__header {
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  &__delete-btn {
+    background-color: $color-expense;
+    color: $color-FFFFFF;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: $border-radius-medium;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  &__title {
+    font-size: $font-size-h1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    margin: 0 0 0.5rem 0;
+  }
+
+  &__subtitle {
+    font-size: $font-size-meta;
+    color: $neutral-dark;
+    margin: 0;
+  }
+
+  &__status {
+    padding: 3rem;
+    text-align: center;
+    background: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    color: $color-6E747C;
+    font-size: $font-size-p2;
+
+    &--error {
+      color: $color-expense;
+    }
+  }
+
+  &__card {
+    background: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    overflow: hidden;
+    box-shadow: none;
+  }
+
+  &__table-container {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    th {
+      padding: 1rem 1.5rem;
+      font-weight: $font-weight-500;
+      font-size: $font-size-meta;
+      color: $neutral-dark;
+      background-color: transparent;
+      border-bottom: 1px solid $color-C9C9C9;
+    }
+
+    td {
+      padding: 1.25rem 1.5rem;
+      font-size: 16px;
+      color: $primary-dark;
+      border-bottom: 1px solid $color-F5F5F5;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover {
+      background-color: $color-F5F5F5;
+    }
+  }
+
+  &__row--selected {
+    background-color: rgba($primary-accent, 0.05);
+  }
+
+  &__col-check {
+    width: 48px;
+    padding-right: 0 !important;
+    text-align: center;
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: $primary-accent;
+      cursor: pointer;
+    }
+  }
+
+  &__col-actions {
+    text-align: right;
+    width: 120px;
+  }
+
+  &__action-group {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  &__action-btn {
+    background: none;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    color: $neutral-dark;
+    border-radius: 6px;
+    transition: background-color 0.2s, color 0.2s;
+    line-height: 1;
+
+    &:hover {
+      background-color: $color-E6E6E6;
+      color: $primary-dark;
+    }
+
+    &--delete:hover {
+      color: $color-expense;
+      background-color: rgba($color-expense, 0.1);
+    }
+
+    &--save {
+      color: $primary-accent;
+      &:hover {
+        background-color: rgba($primary-accent, 0.1);
+      }
+    }
+
+    &--cancel:hover {
+      color: $color-expense;
+      background-color: rgba($color-expense, 0.1);
+    }
+  }
+
+  &__edit-input {
+    border: 1px solid $color-C9C9C9;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 14px;
+    font-family: inherit;
+    width: 100%;
+    max-width: 120px;
+    outline: none;
+
+    &:focus {
+      border-color: $primary-accent;
+    }
+  }
+
+  &__price-edit {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    span {
+      color: $neutral-dark;
+    }
+  }
+
+  &__type {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: $font-weight-600;
+    display: inline-block;
+    text-transform: uppercase;
+
+    &--buy {
+      background-color: rgba($primary-accent, 0.15);
+      color: darken($primary-accent, 30%);
+    }
+
+    &--sell {
+      background-color: rgba($color-expense, 0.1);
+      color: $color-expense;
+    }
+  }
+}

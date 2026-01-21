@@ -36,57 +36,55 @@ export const RegistrationPage = () => {
 
   return (
     <div className="RegistrationPage">
-      <div className="container">
-        <div className="RegistrationPage__card">
-          <h1 className="RegistrationPage__title">Register</h1>
-          {error && <div className="RegistrationPage__error">{error}</div>}
-          <form className="RegistrationPage__form" onSubmit={handleSubmit}>
-            <div className="RegistrationPage__field">
-              <label htmlFor="fullName">Full Name</label>
-              <input
-                type="text"
-                id="fullName"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-              />
-            </div>
-            <div className="RegistrationPage__field">
-              <label htmlFor="email">Email</label>
-              <input
-                type="email"
-                id="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="RegistrationPage__field">
-              <label htmlFor="password">Password</label>
-              <input
-                type="password"
-                id="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <div className="RegistrationPage__field">
-              <label htmlFor="confirmPassword">Confirm Password</label>
-              <input
-                type="password"
-                id="confirmPassword"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-            </div>
-            <button type="submit" className="RegistrationPage__submit">Register</button>
-          </form>
-          <p className="RegistrationPage__footer">
-            Already have an account? <Link to="/login">Login</Link>
-          </p>
-        </div>
+      <div className="RegistrationPage__card">
+        <h1 className="RegistrationPage__title">Register</h1>
+        {error && <div className="RegistrationPage__error">{error}</div>}
+        <form className="RegistrationPage__form" onSubmit={handleSubmit}>
+          <div className="RegistrationPage__field">
+            <label htmlFor="fullName">Full Name</label>
+            <input
+              type="text"
+              id="fullName"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+            />
+          </div>
+          <div className="RegistrationPage__field">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="RegistrationPage__field">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <div className="RegistrationPage__field">
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className="RegistrationPage__submit">Register</button>
+        </form>
+        <p className="RegistrationPage__footer">
+          Already have an account? <Link to="/login">Login</Link>
+        </p>
       </div>
     </div>
   );

@@ -2,34 +2,31 @@
 
 .HoldingsPage {
   flex: 1;
+  padding: 32px 0;
 
   &__toast {
     position: fixed;
-    top: 16px;
-    right: 16px;
+    top: 24px;
+    right: 24px;
     z-index: 12000;
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-size: 14px;
-    border: 1px solid transparent;
+    padding: 16px 24px;
+    border-radius: $border-radius-medium;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
 
     &--success {
-      background-color: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: $emerald-400;
+      background-color: $primary-accent;
+      color: $primary-dark;
     }
 
     &--error {
-      background-color: rgba(248, 113, 113, 0.12);
-      border-color: rgba(248, 113, 113, 0.35);
-      color: $red-400;
+      background-color: $color-expense;
+      color: $color-FFFFFF;
     }
   }
 
   &__header {
-    border-bottom: 1px solid $border-slate-900;
-    background-color: rgba(2, 6, 23, 0.9);
-    padding: 24px 0;
+    margin-bottom: 32px;
   }
 
   &__header-content {
@@ -39,171 +36,101 @@
 
     @media (min-width: 768px) {
       flex-direction: row;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
     }
   }
 
-  &__title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
-  }
-
   &__title {
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    color: $secondary-text-color;
+    font-size: $font-size-h1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    margin: 0;
   }
 
   &__badge {
     display: inline-flex;
     align-items: center;
-    border-radius: 9999px;
-    border: 1px solid rgba(99, 102, 241, 0.4);
-    background-color: rgba(30, 27, 75, 0.4);
-    padding: 2px 8px;
-    font-size: 11px;
-    color: rgba(196, 181, 253, 1);
+    border-radius: $border-radius-medium;
+    background-color: $color-E6E6E6;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: $font-weight-500;
+    color: $color-6E747C;
   }
 
   &__subtitle {
-    font-size: 12px;
-    color: $text-slate-400;
+    font-size: $font-size-meta;
+    color: $neutral-dark;
+    margin-top: 8px;
   }
 
   &__cash {
-    color: $primary-text-color;
-    font-weight: 500;
-  }
-
-  &__actions {
-    display: flex;
-    gap: 8px;
+    color: $primary-dark;
+    font-weight: $font-weight-600;
   }
 
   &__btn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: $border-radius-medium;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-600;
     transition: all 0.2s;
     border: none;
     cursor: pointer;
+    font-family: $font-family;
 
     &--primary {
-      background-color: $indigo-500;
-      color: white;
+      background-color: $primary-accent;
+      color: $primary-dark;
       display: flex;
       align-items: center;
       gap: 8px;
 
       &:hover {
-        background-color: $indigo-400;
+        opacity: 0.85;
       }
     }
 
     &--secondary {
-      background-color: $bg-slate-800;
-      color: $primary-text-color;
-      border: 1px solid $border-slate-700;
+      background-color: $color-FFFFFF;
+      color: $primary-dark;
 
       &:hover {
-        background-color: $bg-slate-700;
+        background-color: $color-F5F5F5;
       }
     }
   }
 
-  &__stats {
-    padding: 24px 0 8px;
-  }
-
-  &__stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-
-    @media (min-width: 768px) {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
   &__stat-card {
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 16px;
-    padding: 16px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   &__stat-label {
-    color: $text-slate-400;
-    font-size: 11px;
+    color: $neutral-dark;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
   }
 
   &__stat-value {
-    font-size: 24px;
-    font-weight: 600;
-    margin-top: 4px;
-    color: $secondary-text-color;
+    font-size: $font-size-p1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
 
     &--positive {
-      color: $emerald-400;
-      font-size: 20px;
-    }
-  }
-
-  &__stat-description {
-    font-size: 12px;
-    color: $text-slate-500;
-    margin-top: 4px;
-  }
-
-  &__stat-change-row {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  &__stat-badge {
-    font-size: 12px;
-    padding: 2px 6px;
-    border-radius: 4px;
-
-    &--positive {
-      color: $emerald-400;
-      background-color: rgba(6, 78, 59, 0.3);
-    }
-  }
-
-  &__stat-percent {
-    font-size: 12px;
-
-    &--positive {
-      color: $emerald-400;
-    }
-  }
-
-  &__charts {
-    padding: 24px 0;
-  }
-
-  &__charts-grid {
-    display: grid;
-    gap: 24px;
-
-    @media (min-width: 1024px) {
-      grid-template-columns: 2fr 1fr;
+      color: $color-income;
     }
   }
 
   &__chart-card {
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 16px;
-    padding: 20px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    padding: 32px;
 
     &--large {
       @media (min-width: 1024px) {
@@ -212,387 +139,121 @@
     }
   }
 
-  &__chart-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-
   &__chart-title {
-    font-size: 14px;
-    font-weight: 500;
-    color: $secondary-text-color;
-  }
-
-  &__chart-tabs {
-    display: flex;
-    background-color: $bg-slate-950;
-    border-radius: 8px;
-    padding: 2px;
-    border: 1px solid $border-slate-800;
+    font-size: $font-size-p2;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
   }
 
   &__tab {
-    padding: 4px 12px;
-    font-size: 10px;
-    border-radius: 6px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: $font-weight-500;
+    border-radius: $border-radius-medium;
     background: none;
     border: none;
-    color: $text-slate-400;
+    color: $neutral-dark;
     cursor: pointer;
     transition: all 0.2s;
 
-    &:hover {
-      color: $primary-text-color;
-    }
-
     &--active {
-      background-color: $bg-slate-800;
-      color: white;
+      background-color: $primary-dark;
+      color: $color-FFFFFF;
     }
-  }
-
-  &__chart-placeholder {
-    height: 240px;
-    border-radius: 12px;
-    background: linear-gradient(to bottom right, $bg-slate-950, $bg-slate-900, $bg-slate-800);
-    border: 1px solid $border-slate-800;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  &__chart-bg {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 160px;
-    width: 100%;
-    color: rgba(16, 185, 129, 0.2);
-    fill: currentColor;
-  }
-
-  &__chart-line {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 160px;
-    width: 100%;
-    color: $emerald-400;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 2;
-  }
-
-  &__chart-text {
-    position: relative;
-    z-index: 10;
-    font-size: 12px;
-    color: $text-slate-500;
-    font-family: monospace;
-  }
-
-  &__allocation {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-top: 16px;
-  }
-
-  &__pie-chart {
-    margin: 0 auto;
-    height: 128px;
-    width: 128px;
-    border-radius: 50%;
-    border: 12px solid $border-slate-800;
-    border-top-color: $indigo-500;
-    border-right-color: $emerald-500;
-    border-bottom-color: $sky-500;
-    border-left-color: $bg-slate-700;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__pie-center {
-    text-align: center;
-  }
-
-  &__pie-label {
-    display: block;
-    font-size: 10px;
-    color: $text-slate-400;
-  }
-
-  &__pie-value {
-    display: block;
-    font-size: 14px;
-    font-weight: 700;
-    color: $secondary-text-color;
-  }
-
-  &__allocation-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  &__allocation-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-  }
-
-  &__allocation-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: $primary-text-color;
-  }
-
-  &__allocation-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-
-    &--indigo {
-      background-color: $indigo-500;
-    }
-
-    &--emerald {
-      background-color: $emerald-500;
-    }
-
-    &--sky {
-      background-color: $sky-500;
-    }
-
-    &--slate {
-      background-color: $bg-slate-700;
-    }
-  }
-
-  &__allocation-percent {
-    font-weight: 500;
-    color: $secondary-text-color;
-  }
-
-  &__holdings {
-    padding-bottom: 48px;
   }
 
   &__holdings-card {
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 16px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
     overflow: hidden;
   }
 
   &__holdings-header {
-    padding: 16px;
-    border-bottom: 1px solid $border-slate-800;
+    padding: 24px 32px;
+    border-bottom: 1px solid $color-F5F5F5;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
   &__holdings-title {
-    font-size: 14px;
-    font-weight: 500;
-    color: $secondary-text-color;
-  }
-
-  &__filter-input {
-    background-color: $bg-slate-950;
-    border: 1px solid $border-slate-700;
-    color: $primary-text-color;
-    font-size: 12px;
-    border-radius: 8px;
-    padding: 6px 12px;
-    width: 160px;
-    transition: border-color 0.2s;
-
-    &:focus {
-      outline: none;
-      border-color: $indigo-500;
-    }
-
-    &::placeholder {
-      color: $text-slate-400;
-    }
-  }
-
-  &__table-wrapper {
-    overflow-x: auto;
+    font-size: $font-size-p2;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
   }
 
   &__table {
     width: 100%;
     text-align: left;
     border-collapse: collapse;
-    font-size: 12px;
-    color: $primary-text-color;
+    font-size: $font-size-btn;
 
     thead {
-      background-color: rgba(2, 6, 23, 0.5);
-      color: $text-slate-400;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 500;
+      color: $neutral-dark;
+      font-size: 12px;
+      font-weight: $font-weight-500;
     }
 
     th {
-      padding: 12px 16px;
+      padding: 16px 32px;
     }
 
     tbody {
       tr {
-        border-top: 1px solid $border-slate-800;
+        border-top: 1px solid $color-F5F5F5;
         transition: background-color 0.2s;
 
         &:hover {
-          background-color: rgba(30, 41, 59, 0.5);
+          background-color: $color-F5F5F5;
         }
       }
     }
 
     td {
-      padding: 12px 16px;
+      padding: 20px 32px;
     }
-  }
-
-  &__table-right {
-    text-align: right;
-  }
-
-  &__table-center {
-    text-align: center;
-  }
-
-  &__ticker-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  &__ticker-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-    background-color: $bg-slate-800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: 700;
-    color: $text-slate-400;
   }
 
   &__ticker-link {
-    font-weight: 700;
-    color: rgba(203, 213, 225, 1);
+    font-weight: $font-weight-600;
+    color: $primary-dark;
     text-decoration: none;
-    transition: color 0.2s;
 
     &:hover {
-      color: $indigo-400;
-      text-decoration: underline;
+      color: $primary-accent;
     }
-  }
-
-  &__ticker-name {
-    font-size: 10px;
-    color: $text-slate-500;
   }
 
   &__table-price {
-    font-weight: 500;
-    color: rgba(203, 213, 225, 1);
-    display: block;
-  }
-
-  &__table-change {
-    font-size: 10px;
-    display: block;
-    margin-top: 2px;
-
-    &--positive {
-      color: $emerald-400;
-    }
-
-    &--negative {
-      color: $rose-400;
-    }
+    font-weight: $font-weight-600;
+    color: $primary-dark;
   }
 
   &__table-value {
-    font-weight: 500;
-    color: rgba(203, 213, 225, 1);
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
   }
 
-  &__table-return {
-    font-weight: 500;
-
-    &--positive {
-      color: $emerald-400;
-    }
-
-    &--negative {
-      color: $rose-400;
-    }
-  }
-
-  &__table-badge {
-    font-size: 10px;
-    padding: 2px 4px;
-    border-radius: 4px;
-    display: inline-block;
+  &__table-cost-basis {
+    font-size: 14px;
+    font-weight: $font-weight-300;
+    color: $neutral-dark;
     margin-top: 2px;
+  }
+
+  &__table-change {
+    font-size: 12px;
+    font-weight: $font-weight-500;
 
     &--positive {
-      color: $emerald-400;
-      background-color: rgba(6, 78, 59, 0.3);
+      color: $color-income;
     }
 
     &--negative {
-      color: $rose-400;
-      background-color: rgba(127, 29, 29, 0.3);
-    }
-  }
-
-  &__action-container {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  &__action-btn {
-    color: $text-slate-500;
-    background: none;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-size: 16px;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-      color: $indigo-400;
-      background-color: rgba(99, 102, 241, 0.1);
+      color: $color-expense;
     }
   }
 
@@ -601,59 +262,44 @@
     top: 100%;
     right: 0;
     margin-top: 8px;
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 12px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-medium;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
     z-index: 1000;
-    min-width: 160px;
-    padding: 6px;
+    min-width: 180px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    overflow: hidden;
+    gap: 4px;
+    border: 1px solid $color-E6E6E6;
   }
 
   &__dropdown-item {
     width: 100%;
     text-align: left;
-    padding: 8px 12px;
-    font-size: 12px;
-    font-weight: 500;
-    color: $primary-text-color;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: $font-weight-500;
+    color: $primary-dark;
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s;
-    white-space: nowrap;
-    font-family: inherit;
 
     &:hover {
-      background-color: $bg-slate-800;
-      color: $indigo-400;
+      background-color: $color-F5F5F5;
     }
 
     &--danger {
-      color: $rose-400;
+      color: $color-expense;
 
       &:hover {
-        background-color: rgba(225, 29, 72, 0.1);
-        color: $rose-400;
+        background-color: rgba(229, 115, 115, 0.1);
       }
     }
   }
-
-  &__holdings-footer {
-    padding: 12px 16px;
-    border-top: 1px solid $border-slate-800;
-    background-color: rgba(2, 6, 23, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    color: $text-slate-400;
-  }
+}
 
   &__pagination {
     display: flex;
@@ -663,13 +309,13 @@
   &__pagination-btn {
     background: none;
     border: none;
-    color: $text-slate-400;
-    font-size: 11px;
+    color: $neutral-dark;
+    font-size: 12px;
     cursor: pointer;
     transition: color 0.2s;
 
     &:hover:not(:disabled) {
-      color: $secondary-text-color;
+      color: $primary-dark;
     }
 
     &:disabled {

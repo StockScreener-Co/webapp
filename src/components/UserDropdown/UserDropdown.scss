@@ -1,0 +1,98 @@
+@use "../../styles/variables" as *;
+
+.UserDropdown {
+  position: relative;
+  display: inline-block;
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: $border-radius-medium;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: rgba($primary-dark, 0.05);
+    }
+  }
+
+  &__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: $border-radius-medium;
+    overflow: hidden;
+    background-color: $color-FFFFFF;
+    border: 1px solid $color-E6E6E6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__name {
+    display: none; // Скрываем имя, оставляем только аватар как на картинке
+    color: $primary-dark;
+    font-weight: $font-weight-500;
+    font-size: $font-size-btn;
+    font-family: $font-family;
+  }
+
+  &__arrow {
+    display: none; // Скрываем стрелку
+    color: $primary-dark;
+    transition: transform 0.2s;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-medium;
+    overflow: hidden;
+    min-width: 160px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border: 1px solid $color-E6E6E6;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+  }
+
+  &__item {
+    padding: 12px 16px;
+    color: $primary-dark;
+    text-decoration: none;
+    font-size: $font-size-btn;
+    font-family: $font-family;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+
+    &:hover {
+      background-color: $primary-accent;
+      color: $primary-dark;
+    }
+
+    &--logout {
+      border-top: 1px solid $color-E6E6E6;
+      margin-top: 4px;
+      padding-top: 12px;
+    }
+  }
+}

@@ -3,94 +3,89 @@
 .CreatePortfolioModal {
   &__backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.75);
+    inset: 0;
+    background-color: rgba(24, 32, 44, 0.4);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 10000;
-    padding: 20px;
+    padding: 24px;
+    backdrop-filter: blur(4px);
   }
 
   &__content {
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 12px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
     width: 100%;
     max-width: 480px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
-    animation: modalSlideIn 0.2s ease-out;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+    animation: modalFadeIn 0.3s ease-out;
+    overflow: hidden;
   }
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px;
-    border-bottom: 1px solid $border-slate-800;
+    padding: 32px 32px 16px;
   }
 
   &__title {
-    font-size: 20px;
-    font-weight: 600;
-    color: $secondary-text-color;
+    font-size: $font-size-p1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
     margin: 0;
   }
 
   &__close {
     background: none;
     border: none;
-    color: $primary-text-color;
-    font-size: 28px;
-    line-height: 1;
+    color: $neutral-dark;
+    font-size: 24px;
     cursor: pointer;
     padding: 0;
-    width: 32px;
-    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
-    transition: background-color 0.2s, color 0.2s;
+    transition: color 0.2s;
 
     &:hover {
-      background-color: rgba(255, 255, 255, 0.1);
-      color: $secondary-text-color;
+      color: $primary-dark;
     }
   }
 
   &__form {
-    padding: 24px;
+    padding: 16px 32px 32px;
   }
 
   &__field {
     margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   &__label {
-    display: block;
-    font-size: 14px;
-    font-weight: 500;
-    color: $primary-text-color;
-    margin-bottom: 8px;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
+    color: $neutral-dark;
+    padding-left: 4px;
   }
 
   &__input {
     width: 100%;
-    padding: 10px 12px;
-    background-color: $bg-slate-950;
-    border: 1px solid $border-slate-800;
-    border-radius: 8px;
-    color: $secondary-text-color;
-    font-size: 14px;
-    transition: border-color 0.2s;
+    padding: 14px 18px;
+    background-color: $color-F5F5F5;
+    border: none;
+    border-radius: $border-radius-medium;
+    color: $primary-dark;
+    font-family: $font-family;
+    font-size: $font-size-btn;
+    transition: background-color 0.2s;
 
     &:focus {
       outline: none;
-      border-color: $indigo-500;
+      background-color: $color-E6E6E6;
     }
 
     &:disabled {
@@ -99,52 +94,52 @@
     }
 
     &::placeholder {
-      color: $text-slate-400;
+      color: $color-9FA4AA;
     }
   }
 
   &__error {
-    margin-top: 8px;
-    padding: 8px 12px;
-    background-color: rgba(248, 113, 113, 0.1);
-    border: 1px solid rgba(248, 113, 113, 0.3);
-    border-radius: 6px;
-    color: $red-400;
-    font-size: 12px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background-color: rgba(229, 115, 115, 0.1);
+    border-radius: $border-radius-medium;
+    color: $color-expense;
+    font-size: $font-size-meta;
+    text-align: center;
   }
 
   &__actions {
     display: flex;
-    gap: 12px;
+    gap: 16px;
     justify-content: flex-end;
+    margin-top: 32px;
   }
 
   &__btn {
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
+    padding: 14px 24px;
+    border-radius: $border-radius-medium;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-600;
     cursor: pointer;
     transition: all 0.2s;
     border: none;
+    font-family: $font-family;
 
     &--cancel {
-      background-color: transparent;
-      color: $primary-text-color;
-      border: 1px solid $border-slate-700;
+      background-color: $color-F5F5F5;
+      color: $primary-dark;
 
       &:hover {
-        border-color: $border-slate-500;
-        color: $secondary-text-color;
+        background-color: $color-E6E6E6;
       }
     }
 
     &--submit {
-      background-color: $indigo-500;
-      color: white;
+      background-color: $primary-accent;
+      color: $primary-dark;
 
       &:hover:not(:disabled) {
-        background-color: $indigo-400;
+        opacity: 0.85;
       }
 
       &:disabled {
@@ -155,14 +150,14 @@
   }
 }
 
-@keyframes modalSlideIn {
+@keyframes modalFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1);
   }
 }
 

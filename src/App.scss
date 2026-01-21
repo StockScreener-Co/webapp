@@ -8,14 +8,44 @@
 .App {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+
+  &__container-wrapper {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  &__content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: $color-FFFFFF;
+  }
+
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    background-color: $color-FFFFFF;
+
+    & > * {
+      display: flex;
+      flex-direction: column;
+    }
+  }
 }
 
 body {
-  background-color: $bg-slate-950;
-  color: $secondary-text-color;
-  font-size: 14px;
-  line-height: 1.5;
+  background-color: $color-F5F5F5;
+  color: $primary-dark;
+  font-family: $font-family;
+  font-size: $font-size-meta;
+  line-height: $line-height;
   min-height: 100vh;
 }
 
@@ -26,6 +56,7 @@ body {
 .container {
   max-width: $container-max-width;
   width: 100%;
-  padding-inline: 16px;
+  padding-inline: 40px;
   margin: 0 auto;
+  box-sizing: border-box;
 }

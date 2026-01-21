@@ -1,9 +1,10 @@
 import { useParams } from 'react-router-dom';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import './PortfolioPage.scss';
 import { AddTransactionModal, AddTransactionForm } from '../../components/AddTransactionModal/AddTransactionModal';
 import { ConfirmationModal } from '../../components/ConfirmationModal/ConfirmationModal';
 import { createTransaction, getPortfolioDetails, PortfolioDetailsDto, deleteAsset } from '../../api/portfolioApi';
+import { usePriceWebSocket } from '../../hooks/usePriceWebSocket';
 
 export const HoldingsPage = () => {
   const { id: portfolioId } = useParams<{ id: string }>();
@@ -16,6 +17,34 @@ export const HoldingsPage = () => {
   const [portfolioDetails, setPortfolioDetails] = useState<PortfolioDetailsDto | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
+
+  const symbols = useMemo(() => {
+    return (portfolioDetails?.assets || []).map(a => a.symbol);
+  }, [portfolioDetails]);
+
+  const livePrices = usePriceWebSocket(symbols);
+
+  const updatedAssets = useMemo(() => {
+    if (!portfolioDetails?.assets) return [];
+    return portfolioDetails.assets.map(asset => {
+      const livePrice = livePrices[asset.symbol];
+      if (livePrice !== undefined && livePrice !== asset.currentPrice) {
+        const quantity = asset.quantity || 0;
+        const currentValue = livePrice * quantity;
+        const totalProfit = currentValue - (asset.costBasis || 0);
+        const totalProfitRate = asset.costBasis ? (totalProfit / asset.costBasis) : 0;
+        
+        return {
+          ...asset,
+          currentPrice: livePrice,
+          currentValue: currentValue,
+          totalProfit: totalProfit,
+          totalProfitRate: totalProfitRate
+        };
+      }
+      return asset;
+    });
+  }, [portfolioDetails?.assets, livePrices]);
 
   const [activeAssetMenu, setActiveAssetMenu] = useState<string | null>(null);
   const [assetToDelete, setAssetToDelete] = useState<string | null>(null);
@@ -151,9 +180,9 @@ export const HoldingsPage = () => {
     return (value * 100).toFixed(2) + '%';
   };
 
-  const totalNetWorth = portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.currentValue ?? 0), 0) || 0;
-  const totalCostBasis = portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.costBasis ?? 0), 0) || 0;
-  const totalProfit = portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.totalProfit ?? 0), 0) || 0;
+  const totalNetWorth = updatedAssets.reduce((sum, asset) => sum + (asset.currentValue ?? 0), 0);
+  const totalCostBasis = updatedAssets.reduce((sum, asset) => sum + (asset.costBasis ?? 0), 0);
+  const totalProfit = updatedAssets.reduce((sum, asset) => sum + (asset.totalProfit ?? 0), 0);
   const totalProfitRate = totalCostBasis > 0 ? (totalProfit / totalCostBasis) : 0;
 
   return (
@@ -168,13 +197,10 @@ export const HoldingsPage = () => {
                 <span className="PortfolioPage__badge">Active</span>
               </div>
               <p className="PortfolioPage__subtitle">
-                ID: {portfolioId} · Holdings: {portfolioDetails?.assetDtos.length || 0}
+                ID: {portfolioId} · Holdings: {updatedAssets.length}
               </p>
             </div>
             <div className="PortfolioPage__actions">
-              <button className="PortfolioPage__btn PortfolioPage__btn--secondary">
-                Analytics
-              </button>
               <button className="PortfolioPage__btn PortfolioPage__btn--primary" onClick={openTxModal}>
                 + Add Transaction
               </button>
@@ -217,7 +243,7 @@ export const HoldingsPage = () => {
               <p className="PortfolioPage__stat-label">Total Dividends</p>
               <div className="PortfolioPage__stat-change-row">
                 <p className="PortfolioPage__stat-value">
-                  ${formatCurrency(portfolioDetails?.assetDtos.reduce((sum, asset) => sum + (asset.dividendsTotal ?? 0), 0) || 0)}
+                  ${formatCurrency(updatedAssets.reduce((sum, asset) => sum + (asset.dividendsTotal ?? 0), 0))}
                 </p>
               </div>
             </div>
@@ -247,13 +273,13 @@ export const HoldingsPage = () => {
                     <th className="PortfolioPage__table-right">Price</th>
                     <th className="PortfolioPage__table-right">Qty</th>
                     <th className="PortfolioPage__table-right">Avg Cost</th>
-                    <th className="PortfolioPage__table-right">Total Value</th>
+                    <th className="PortfolioPage__table-right">Total Value / Cost Basis</th>
                     <th className="PortfolioPage__table-right">Total Return</th>
                     <th className="PortfolioPage__table-center">Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {(portfolioDetails?.assetDtos || []).map((asset) => (
+                  {updatedAssets.map((asset) => (
                     <tr key={asset.id}>
                       <td>
                         <div className="PortfolioPage__ticker-cell">
@@ -270,7 +296,10 @@ export const HoldingsPage = () => {
                       </td>
                       <td className="PortfolioPage__table-right">{asset.quantity}</td>
                       <td className="PortfolioPage__table-right">${formatCurrency(asset.averagePrice)}</td>
-                      <td className="PortfolioPage__table-right PortfolioPage__table-value">${formatCurrency(asset.currentValue)}</td>
+                      <td className="PortfolioPage__table-right PortfolioPage__table-value">
+                        <div>${formatCurrency((asset.currentPrice || 0) * asset.quantity)}</div>
+                        <div className="PortfolioPage__table-cost-basis">${formatCurrency(asset.costBasis)}</div>
+                      </td>
                       <td className="PortfolioPage__table-right">
                         <div className={`PortfolioPage__table-return ${asset.totalProfit >= 0 ? 'PortfolioPage__table-return--positive' : 'PortfolioPage__table-return--negative'}`}>
                           {asset.totalProfit >= 0 ? '+' : ''}${formatCurrency(asset.totalProfit)}
@@ -322,7 +351,7 @@ export const HoldingsPage = () => {
                       </td>
                     </tr>
                   ))}
-                  {(!portfolioDetails || portfolioDetails.assetDtos.length === 0) && (
+                  {updatedAssets.length === 0 && (
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', padding: '2rem' }}>
                         No holdings yet. Add a transaction to see your assets.
@@ -333,7 +362,7 @@ export const HoldingsPage = () => {
               </table>
             </div>
             <div className="PortfolioPage__holdings-footer">
-              <span>Showing {portfolioDetails?.assetDtos.length || 0} holdings</span>
+              <span>Showing {updatedAssets.length} holdings</span>
               <div className="PortfolioPage__pagination">
                 <button className="PortfolioPage__pagination-btn" disabled>Previous</button>
                 <button className="PortfolioPage__pagination-btn" disabled>Next</button>

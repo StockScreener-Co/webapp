@@ -1,277 +1,195 @@
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { getMyPortfolios, createPortfolio, Portfolio } from '../../api/portfolioApi';
+import { searchInstruments, Instrument } from '../../api/instrumentApi';
+import { CreatePortfolioModal } from '../../components/CreatePortfolioModal/CreatePortfolioModal';
+import { LoginForm } from '../../components/LoginForm/LoginForm';
 import './HomePage.scss';
 
 export const HomePage = () => {
+  const { isLoggedIn } = useAuth();
+  const navigate = useNavigate();
+  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [activePanel, setActivePanel] = useState<'left' | 'right' | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchResults, setSearchResults] = useState<Instrument[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      if (searchTerm.trim().length >= 1) {
+        setIsSearching(true);
+        try {
+          const results = await searchInstruments(searchTerm, 5);
+          setSearchResults(results);
+          setShowSuggestions(true);
+        } catch (err) {
+          console.error('Search error:', err);
+        } finally {
+          setIsSearching(false);
+        }
+      } else {
+        setSearchResults([]);
+        setShowSuggestions(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      loadPortfolios();
+    } else {
+      setIsLoading(false);
+    }
+  }, [isLoggedIn]);
+
+  const loadPortfolios = async () => {
+    setIsLoading(true);
+    try {
+      const data = await getMyPortfolios();
+      setPortfolios(data);
+    } catch (err) {
+      console.error('Error loading portfolios:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCreatePortfolio = async (name: string) => {
+    setIsCreating(true);
+    setCreateError(null);
+    try {
+      const newPortfolio = await createPortfolio(name);
+      setIsModalOpen(false);
+      navigate(`/portfolio/${newPortfolio.id}`);
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : 'Failed to create portfolio');
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchResults.length > 0) {
+      handleSelectInstrument(searchResults[0].id);
+    }
+  };
+
+  const handleSelectInstrument = (id: string) => {
+    navigate(`/instrument/${id}`);
+    setShowSuggestions(false);
+  };
+
+  if (isLoggedIn && isLoading) {
+    return (
+      <main className="HomePage">
+        <div style={{ padding: '2rem', textAlign: 'center', width: '100%' }}>Loading...</div>
+      </main>
+    );
+  }
+
   return (
     <main className="HomePage">
-      {/* Hero Section */}
-      <section className="HomePage__hero">
-        <div className="container">
-          <div className="HomePage__hero-content">
-            <div className="HomePage__hero-text">
-              <p className="HomePage__badge">
-                New · Portfolio & ticker analytics
-              </p>
-              <h1 className="HomePage__title">
-                Control your portfolio.<br />
-                Understand every ticker.
-              </h1>
-              <p className="HomePage__description">
-                StockScreener хранит ваши портфели, анализирует тикеры и показывает реальную доходность
-                с учётом дивидендов, комиссий и валюты. Один дашборд для всех ваших брокеров.
-              </p>
-              <div className="HomePage__buttons">
-                <button className="HomePage__btn HomePage__btn--primary">
-                  Get started — it's free
-                </button>
-                <button className="HomePage__btn HomePage__btn--secondary">
-                  View demo dashboard
-                </button>
-              </div>
-              <p className="HomePage__note">
-                No credit card required · Works with stocks & ETFs
-              </p>
-            </div>
-
-            {/* Hero dashboard preview */}
-            <div className="HomePage__dashboard-preview">
-              <div className="HomePage__dashboard-header">
-                <div>
-                  <p className="HomePage__dashboard-label">Total portfolio value</p>
-                  <p className="HomePage__dashboard-value">$124,560.32</p>
-                </div>
-                <div className="HomePage__dashboard-header-right">
-                  <p className="HomePage__dashboard-label">Today</p>
-                  <p className="HomePage__dashboard-change HomePage__dashboard-change--positive">
-                    + $842.17 (+0.68%)
-                  </p>
-                </div>
-              </div>
-              <div className="HomePage__dashboard-stats">
-                <div className="HomePage__stat-card">
-                  <p className="HomePage__stat-label">Dividends (YTD)</p>
-                  <p className="HomePage__stat-value">$1,742.22</p>
-                  <p className="HomePage__stat-change HomePage__stat-change--positive">+14.3% YoY</p>
-                </div>
-                <div className="HomePage__stat-card">
-                  <p className="HomePage__stat-label">Yield on cost</p>
-                  <p className="HomePage__stat-value">4.21%</p>
-                  <p className="HomePage__stat-change">Projected</p>
-                </div>
-                <div className="HomePage__stat-card">
-                  <p className="HomePage__stat-label">Cash</p>
-                  <p className="HomePage__stat-value">$6,320.00</p>
-                  <p className="HomePage__stat-change">Ready to invest</p>
-                </div>
-              </div>
-              <div className="HomePage__positions">
-                <div className="HomePage__positions-header">
-                  <span>Top positions</span>
-                  <span>Today P/L</span>
-                </div>
-                <div className="HomePage__positions-list">
-                  <div className="HomePage__position">
-                    <div>
-                      <p className="HomePage__position-ticker">AAPL</p>
-                      <p className="HomePage__position-name">Apple Inc.</p>
-                    </div>
-                    <div className="HomePage__position-right">
-                      <p>$212.45</p>
-                      <p className="HomePage__position-change HomePage__position-change--positive">+1.32%</p>
-                    </div>
-                  </div>
-                  <div className="HomePage__position">
-                    <div>
-                      <p className="HomePage__position-ticker">MSFT</p>
-                      <p className="HomePage__position-name">Microsoft</p>
-                    </div>
-                    <div className="HomePage__position-right">
-                      <p>$384.10</p>
-                      <p className="HomePage__position-change HomePage__position-change--positive">+0.54%</p>
-                    </div>
-                  </div>
-                  <div className="HomePage__position">
-                    <div>
-                      <p className="HomePage__position-ticker">KO</p>
-                      <p className="HomePage__position-name">Coca-Cola</p>
-                    </div>
-                    <div className="HomePage__position-right">
-                      <p>$63.12</p>
-                      <p className="HomePage__position-change HomePage__position-change--negative">-0.22%</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Portfolio at a glance */}
-      <section id="features" className="HomePage__section">
-        <div className="container">
-          <div className="HomePage__section-header">
-            <h2 className="HomePage__section-title">
-              Your portfolio at a glance
-            </h2>
-            <p className="HomePage__section-description">
-              Объединяйте позиции с разных брокеров, отслеживайте дивиденды и доходность
-              портфеля в одной простой панели.
+      <div className={`HomePage__split ${activePanel ? `HomePage__split--${activePanel}` : ''}`}>
+        <div 
+          className="HomePage__panel HomePage__panel--left"
+          onMouseEnter={() => setActivePanel('left')}
+          onMouseLeave={() => setActivePanel(null)}
+        >
+          <div className="HomePage__panel-content">
+            <h2 className="HomePage__panel-title">Portfolio Tracking</h2>
+            <p className="HomePage__panel-description">
+              Manage your investments, track performance, and analyze your holdings in one place.
             </p>
-          </div>
-          <div className="HomePage__features-grid">
-            <div className="HomePage__feature-card">
-              <p className="HomePage__feature-label">Performance</p>
-              <p className="HomePage__feature-value">+16.4%</p>
-              <p className="HomePage__feature-text">
-                Track portfolio performance over any timeframe and compare to benchmarks.
-              </p>
-            </div>
-            <div className="HomePage__feature-card">
-              <p className="HomePage__feature-label">Dividend tracker</p>
-              <p className="HomePage__feature-value">$1,742 / year</p>
-              <p className="HomePage__feature-text">
-                Monthly dividend calendar, yield on cost, and payout history.
-              </p>
-            </div>
-            <div className="HomePage__feature-card">
-              <p className="HomePage__feature-label">Multi-currency</p>
-              <p className="HomePage__feature-value">USD · EUR · CZK</p>
-              <p className="HomePage__feature-text">
-                Positions in different currencies with automatic FX conversion.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Ticker analytics & screener */}
-      <section id="screener" className="HomePage__section">
-        <div className="container">
-          <div className="HomePage__screener-content">
-            <div className="HomePage__screener-text">
-              <h2 className="HomePage__section-title">
-                Deep analytics for every ticker
-              </h2>
-              <p className="HomePage__section-description">
-                Смотрите историю цен, дивиденды, волатильность, сектор и страну,
-                фильтруйте тикеры по нужным критериям и собирайте собственные watchlist'ы.
-              </p>
-              <ul className="HomePage__screener-list">
-                <li>• Price history, volatility & drawdowns</li>
-                <li>• Dividend history, yield & payout ratio</li>
-                <li>• Sector, country, market cap and more</li>
-                <li>• Custom tags, notes and watchlists</li>
-              </ul>
-            </div>
-            <div className="HomePage__screener-demo">
-              <div className="HomePage__screener-filters">
-                <div className="HomePage__filter-group">
-                  <label className="HomePage__filter-label">Search</label>
-                  <div className="HomePage__filter-input">AAPL, MSFT, KO…</div>
-                </div>
-                <div className="HomePage__filter-group">
-                  <label className="HomePage__filter-label">Dividend yield</label>
-                  <div className="HomePage__filter-input">&gt; 2%</div>
-                </div>
-                <div className="HomePage__filter-group">
-                  <label className="HomePage__filter-label">Sector</label>
-                  <div className="HomePage__filter-input">Technology</div>
-                </div>
+            {isLoggedIn ? (
+              <button 
+                className="HomePage__btn"
+                onClick={() => setIsModalOpen(true)}
+              >
+                + Create Portfolio
+              </button>
+            ) : (
+              <div className="HomePage__auth-prompt">
+                <p>Sign in to start managing your portfolios</p>
+                <button className="HomePage__btn" onClick={() => navigate('/login')}>Login</button>
               </div>
-              <div className="HomePage__screener-table-wrapper">
-                <table className="HomePage__screener-table">
-                  <thead>
-                    <tr>
-                      <th>Ticker</th>
-                      <th>Name</th>
-                      <th className="HomePage__table-right">Price</th>
-                      <th className="HomePage__table-right">Today</th>
-                      <th className="HomePage__table-right">Div. Yield</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="HomePage__table-ticker">AAPL</td>
-                      <td className="HomePage__table-name">Apple Inc.</td>
-                      <td className="HomePage__table-right">$212.45</td>
-                      <td className="HomePage__table-right HomePage__table-change--positive">+1.32%</td>
-                      <td className="HomePage__table-right">0.50%</td>
-                    </tr>
-                    <tr>
-                      <td className="HomePage__table-ticker">MSFT</td>
-                      <td className="HomePage__table-name">Microsoft</td>
-                      <td className="HomePage__table-right">$384.10</td>
-                      <td className="HomePage__table-right HomePage__table-change--negative">-0.84%</td>
-                      <td className="HomePage__table-right">0.80%</td>
-                    </tr>
-                    <tr>
-                      <td className="HomePage__table-ticker">KO</td>
-                      <td className="HomePage__table-name">Coca-Cola</td>
-                      <td className="HomePage__table-right">$63.12</td>
-                      <td className="HomePage__table-right HomePage__table-change--positive">+0.12%</td>
-                      <td className="HomePage__table-right">3.10%</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="HomePage__screener-note">
-                Demo data for illustration. Real data обновляется через ваши подключенные источники.
-              </p>
-            </div>
+            )}
           </div>
         </div>
-      </section>
 
-      {/* How it works */}
-      <section id="how-it-works" className="HomePage__section">
-        <div className="container">
-          <h2 className="HomePage__section-title HomePage__section-title--centered">
-            How it works
-          </h2>
-          <div className="HomePage__steps-grid">
-            <div className="HomePage__step-card">
-              <p className="HomePage__step-label">Step 1</p>
-              <p className="HomePage__step-title">Create your portfolio</p>
-              <p className="HomePage__step-text">
-                Импортируйте транзакции из CSV или добавьте позиции вручную: покупки, продажи, комиссии и валюту.
-              </p>
-            </div>
-            <div className="HomePage__step-card">
-              <p className="HomePage__step-label">Step 2</p>
-              <p className="HomePage__step-title">Add tickers & positions</p>
-              <p className="HomePage__step-text">
-                Свяжите тикеры с портфелем, настройте валюту отчётов и базовую валюту для расчётов.
-              </p>
-            </div>
-            <div className="HomePage__step-card">
-              <p className="HomePage__step-label">Step 3</p>
-              <p className="HomePage__step-title">Track performance daily</p>
-              <p className="HomePage__step-text">
-                Цены и дивиденды обновляются автоматически. Смотрите графики, отчёты и сравнивайте с индексами.
-              </p>
+        <div 
+          className="HomePage__panel HomePage__panel--right"
+          onMouseEnter={() => setActivePanel('right')}
+          onMouseLeave={() => setActivePanel(null)}
+        >
+          <div className="HomePage__panel-content">
+            <h2 className="HomePage__panel-title">Market Screener</h2>
+            <p className="HomePage__panel-description">
+              Discover new opportunities with our advanced stock and crypto screener.
+            </p>
+            <div className="HomePage__search-container" ref={searchRef}>
+              <form onSubmit={handleSearch} className="HomePage__search-form">
+                <div className="HomePage__search-input-group">
+                  <input 
+                    type="text" 
+                    placeholder="Search ticker (e.g. AAPL, BTC)..." 
+                    className="HomePage__search-input"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onFocus={() => searchTerm.trim() && setShowSuggestions(true)}
+                    autoComplete="off"
+                  />
+                  {isSearching && <div className="HomePage__loading-spinner" />}
+                  
+                  {showSuggestions && searchResults.length > 0 && (
+                    <div className="HomePage__suggestions">
+                      {searchResults.map((instrument) => (
+                        <div 
+                          key={instrument.id} 
+                          className="HomePage__suggestion-item"
+                          onClick={() => handleSelectInstrument(instrument.id)}
+                        >
+                          <span className="HomePage__suggestion-symbol">{instrument.symbol}</span>
+                          <span className="HomePage__suggestion-name">{instrument.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button type="submit" className="HomePage__btn">Explore Screener</button>
+              </form>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Final CTA + Pricing placeholder */}
-      <section id="pricing" className="HomePage__cta">
-        <div className="container">
-          <div className="HomePage__cta-content">
-            <div>
-              <h2 className="HomePage__section-title">
-                Start tracking your portfolio today
-              </h2>
-              <p className="HomePage__section-description">
-                Создайте первый портфель меньше чем за 2 минуты. Базовый план — бесплатно: без ограничений по количеству тикеров.
-              </p>
-            </div>
-            <button className="HomePage__btn HomePage__btn--primary HomePage__btn--cta">
-              Create free account
-            </button>
-          </div>
-        </div>
-      </section>
+      <CreatePortfolioModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleCreatePortfolio}
+        isLoading={isCreating}
+        error={createError}
+      />
     </main>
   );
 };

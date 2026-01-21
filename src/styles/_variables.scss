@@ -1,41 +1,43 @@
-// Colors
-$primary-text-color: #cbd5e1; // slate-300
-$secondary-text-color: #ffffff; // white
-$text-slate-400: #94a3b8; // slate-400
-$text-slate-500: #64748b; // slate-500
+// Core Brand Colors
+$primary-dark: #18202C;    // Deep Navy (Sidebar background, cards, headers, primary text)
+$primary-accent: #97F675;  // Soft Green (Income, positive values, primary CTAs)
+$neutral-dark: #959595;    // Dark Gray (Secondary text, icons, labels)
+$neutral-light: #C9C9C9;   // Light Gray (Borders, dividers, disabled states)
 
-// Background colors
-$bg-slate-950: #020617; // slate-950
-$bg-slate-900: #0f172a; // slate-900
-$bg-slate-800: #1e293b; // slate-800
-$bg-slate-700: #334155; // slate-700
-$secondary-bg-color: $bg-slate-950;
+// Extended Neutral Scale
+$color-3A404A: #3A404A;    // elevated blocks
+$color-6E747C: #6E747C;    // secondary text
+$color-9FA4AA: #9FA4AA;    // tertiary text
+$color-C9C9C9: #C9C9C9;    // dividers, outlines
+$color-E6E6E6: #E6E6E6;    // background accents
+$color-F5F5F5: #F5F5F5;    // main background
+$color-FFFFFF: #FFFFFF;    // pure white cards
 
-// Border colors
-$border-slate-800: #1e293b;
-$border-slate-900: #0f172a;
-$border-slate-700: #334155;
-$border-slate-500: #64748b;
+// Semantic Colors
+$color-income: $primary-accent;
+$color-expense: #E57373;   // Muted red (derived, not dominant)
 
-// Accent colors
-$indigo-600: #4f46e5;
-$indigo-500: #6366f1;
-$indigo-400: #818cf8;
-$indigo-300: #a5b4fc;
-$emerald-300: #6ee7b7;
-$emerald-400: #34d399;
-$emerald-500: #10b981;
-$emerald-950: #022c22;
-$red-400: #f87171;
-$red-500: #ef4444;
-$rose-400: #fb7185; // rose-400
-$sky-500: #0ea5e9; // sky-500
+// Typography
+$font-family: 'Poppins', sans-serif;
 
-// Link colors
-$link-bg-gray: rgba(120, 201, 234, 0.18);
-$link-bg-blue: $indigo-500;
-$link-bg-blue-hover: $indigo-400;
-$link-text-blue: $indigo-500;
+// Font Weights
+$font-weight-600: 600; // Headings, balances, key numbers
+$font-weight-500: 500; // Section titles, buttons
+$font-weight-400: 400; // Body text, labels
+$font-weight-300: 300; // Helper text, secondary metadata
+
+// Type Scale
+$font-size-h1: 32px;
+$font-size-p1: 24px;
+$font-size-p2: 18px;
+$font-size-btn: 14px;
+$font-size-meta: 14px;
+
+$line-height: 1.5;
+
+// Borders & Radius
+$border-radius-large: 24px;
+$border-radius-medium: 12px;
 
 // Container
-$container-max-width: 1152px; // max-w-6xl
+$container-max-width: 1360px;

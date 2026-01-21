@@ -1,0 +1,138 @@
+@use "../../styles/variables" as *;
+
+.PortfolioDropdown {
+  position: relative;
+  width: 300px;
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 16px;
+    background-color: $color-F5F5F5;
+    border: none;
+    border-radius: $border-radius-medium;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: $color-E6E6E6;
+    }
+  }
+
+  &__label {
+    font-family: $font-family;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
+    color: $primary-dark;
+  }
+
+  &__arrow {
+    color: $primary-dark;
+    transition: transform 0.2s;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    background-color: $color-FFFFFF;
+    border: 1px solid $color-E6E6E6;
+    border-radius: $border-radius-medium;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    z-index: 100;
+    overflow: hidden;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__list {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    text-align: left;
+    font-family: $font-family;
+    font-size: $font-size-meta;
+    color: $primary-dark;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+
+    &:hover {
+      background-color: $primary-accent;
+    }
+
+    &--active {
+      font-weight: $font-weight-600;
+      background-color: rgba($primary-accent, 0.2);
+      
+      &:hover {
+        background-color: $primary-accent;
+      }
+    }
+  }
+
+  &__empty {
+    padding: 10px 16px;
+    font-size: $font-size-meta;
+    color: $color-9FA4AA;
+    text-align: center;
+  }
+
+  &__divider {
+    height: 1px;
+    background-color: $color-E6E6E6;
+    margin: 4px 8px;
+  }
+
+  &__create-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% - 16px);
+    margin: 8px 8px 0;
+    padding: 10px 12px;
+    background-color: $color-F5F5F5;
+    border: 1px dashed $neutral-light;
+    border-radius: $border-radius-medium;
+    color: $primary-dark;
+    font-family: $font-family;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: rgba($primary-accent, 0.1);
+      border-color: $primary-accent;
+      color: $primary-dark;
+    }
+  }
+
+  &__create-plus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background-color: $primary-accent;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    color: $primary-dark;
+  }
+}

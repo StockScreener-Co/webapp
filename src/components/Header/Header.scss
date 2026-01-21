@@ -1,62 +1,106 @@
-@use "../../styles/variables" as *;
+@use '../../styles/variables' as *;
 
 .Header {
-  border-bottom: 1px solid $border-slate-800;
-  background-color: $bg-slate-950;
+  display: flex;
+  align-items: center;
+  background-color: $color-FFFFFF;
+  height: 100px;
+  flex-shrink: 0;
 
   &__container {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 0;
+    height: 100%;
+  }
+
+  &__greeting {
+    font-size: $font-size-p1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    margin: 0;
   }
 
   &__logo {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     text-decoration: none;
-    color: inherit;
   }
 
   &__logo-icon {
-    height: 32px;
-    width: 32px;
-    border-radius: 8px;
-    background-color: $indigo-500;
+    width: 40px;
+    height: 40px;
+    background-color: $primary-accent;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
     font-weight: 700;
-    color: white;
+    color: $primary-dark;
+    font-size: 18px;
   }
 
   &__logo-text {
+    font-size: 20px;
     font-weight: 600;
-    font-size: 18px;
-    letter-spacing: -0.025em;
-    color: $secondary-text-color;
+    color: $primary-dark;
   }
 
-  &__actions {
+  &__right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 24px;
   }
 
-  &__logout,
-  &__login {
-    font-size: 14px;
-    color: $primary-text-color;
-    background: none;
-    border: none;
-    cursor: pointer;
+  &__auth-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  &__auth-link {
+    color: $color-6E747C;
     text-decoration: none;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-500;
     transition: color 0.2s;
 
     &:hover {
-      color: $secondary-text-color;
+      color: $primary-dark;
+    }
+  }
+
+  &__auth-btn {
+    background-color: $primary-accent;
+    color: $primary-dark;
+    padding: 10px 24px;
+    border-radius: $border-radius-medium;
+    text-decoration: none;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-500;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  &__icon-btn {
+    background-color: $color-F5F5F5;
+    border: 1px solid transparent;
+    border-radius: $border-radius-medium;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: $primary-dark;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: $color-E6E6E6;
     }
   }
 }

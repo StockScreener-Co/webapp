@@ -2,44 +2,44 @@
 
 .LoginPage {
   padding: 80px 0;
-  min-height: calc(100vh - 200px);
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: $color-F5F5F5;
 
   &__card {
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 12px;
-    padding: 32px;
-    max-width: 400px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    padding: 40px;
+    max-width: 440px;
     width: 100%;
     margin: 0 auto;
+    box-shadow: none;
   }
 
   &__title {
-    font-size: 24px;
-    font-weight: 700;
-    color: $secondary-text-color;
-    margin-bottom: 24px;
+    font-size: $font-size-p1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    margin-bottom: 32px;
     text-align: center;
   }
 
   &__error {
-    background-color: rgba($red-500, 0.1);
-    border: 1px solid $red-500;
-    color: $red-500;
-    padding: 12px;
-    border-radius: 6px;
-    margin-bottom: 20px;
-    font-size: 14px;
+    background-color: rgba(229, 115, 115, 0.1);
+    color: $color-expense;
+    padding: 12px 16px;
+    border-radius: $border-radius-medium;
+    margin-bottom: 24px;
+    font-size: $font-size-meta;
     text-align: center;
   }
 
   &__form {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
   }
 
   &__field {
@@ -48,54 +48,59 @@
     gap: 8px;
 
     label {
-      font-size: 14px;
-      color: $primary-text-color;
+      font-weight: $font-weight-500;
+      font-size: $font-size-meta;
+      color: $neutral-dark;
+      padding-left: 4px;
     }
 
     input {
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid $border-slate-800;
-      background-color: $bg-slate-950;
-      color: white;
-      font-size: 16px;
+      background-color: $color-F5F5F5;
+      border: none;
+      border-radius: $border-radius-medium;
+      padding: 14px 18px;
+      color: $primary-dark;
+      font-family: $font-family;
+      font-size: $font-size-btn;
+      outline: none;
+      transition: background-color 0.2s;
 
       &:focus {
-        outline: none;
-        border-color: $indigo-500;
+        background-color: $color-E6E6E6;
       }
     }
   }
 
   &__submit {
-    margin-top: 8px;
-    padding: 12px;
-    border-radius: 6px;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: $border-radius-medium;
     border: none;
-    background-color: $indigo-500;
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
+    background-color: $primary-accent;
+    color: $primary-dark;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-600;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: opacity 0.2s;
+    font-family: $font-family;
 
     &:hover {
-      background-color: $indigo-600;
+      opacity: 0.85;
     }
   }
 
   &__footer {
-    margin-top: 20px;
+    margin-top: 24px;
     text-align: center;
-    font-size: 14px;
-    color: $primary-text-color;
+    font-size: $font-size-meta;
+    color: $color-6E747C;
 
     a {
-      color: $indigo-500;
+      color: $primary-dark;
       text-decoration: none;
+      font-weight: $font-weight-600;
 
       &:hover {
-        text-underline-offset: 4px;
         text-decoration: underline;
       }
     }

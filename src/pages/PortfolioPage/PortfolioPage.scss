@@ -2,124 +2,321 @@
 
 .PortfolioPage {
   flex: 1;
+  padding: 32px 0;
 
   &__toast {
     position: fixed;
-    top: 16px;
-    right: 16px;
+    top: 24px;
+    right: 24px;
     z-index: 12000;
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-size: 14px;
-    border: 1px solid transparent;
+    padding: 16px 24px;
+    border-radius: $border-radius-medium;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
 
     &--success {
-      background-color: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: $emerald-400;
+      background-color: $primary-accent;
+      color: $primary-dark;
     }
 
     &--error {
-      background-color: rgba(248, 113, 113, 0.12);
-      border-color: rgba(248, 113, 113, 0.35);
-      color: $red-400;
+      background-color: $color-expense;
+      color: $color-FFFFFF;
     }
   }
 
   &__header {
-    border-bottom: 1px solid $border-slate-900;
-    background-color: rgba(2, 6, 23, 0.9);
-    padding: 24px 0;
+    margin-bottom: 32px;
   }
 
   &__header-content {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-
-    @media (min-width: 768px) {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  &__title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
-  }
-
-  &__title {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: $secondary-text-color;
-  }
-
-  &__badge,
-  &__holdings-count {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 8px;
-    border: 1px solid rgba(99, 102, 241, 0.2);
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
-    padding: 3px 12px;
-    font-size: 12px;
-    font-weight: 500;
-    color: $indigo-300;
-    letter-spacing: 0.025em;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  }
-
-  &__subtitle {
-    font-size: 13px;
-    color: $text-slate-400;
-    margin-top: 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  &__cash {
-    color: $primary-text-color;
-    font-weight: 500;
-  }
-
-  &__actions {
-    display: flex;
     gap: 8px;
   }
 
-  &__btn {
+  &__header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__add-transaction-btn {
+    background-color: $primary-accent;
+    color: $primary-dark;
+    border: none;
+    border-radius: $border-radius-medium;
     padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-family: inherit;
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+
+  &__title {
+    font-size: $font-size-h1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    margin: 0;
+  }
+
+  &__title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title-input {
+    font-size: $font-size-h1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    border: none;
+    background-color: $color-F5F5F5;
+    border-radius: $border-radius-medium;
+    padding: 4px 12px;
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+    border-bottom: 2px solid $primary-accent;
+
+    &:focus {
+      background-color: $color-FFFFFF;
+    }
+  }
+
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  &__header-main:hover &__header-actions {
+    opacity: 1;
+  }
+
+  &__header-action-btn {
+    background: none;
+    border: none;
+    color: $neutral-dark;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: $color-F5F5F5;
+      color: $primary-dark;
+    }
+
+    &--delete {
+      &:hover {
+        background-color: rgba($color-expense, 0.1);
+        color: $color-expense;
+      }
+    }
+  }
+
+  &__subtitle {
+    font-size: $font-size-meta;
+    color: $neutral-dark;
+  }
+
+  &__cash {
+    color: $primary-dark;
+    font-weight: $font-weight-600;
+  }
+
+  &__btn {
+    padding: 12px 24px;
+    border-radius: $border-radius-medium;
+    font-size: $font-size-btn;
+    font-weight: $font-weight-600;
     transition: all 0.2s;
     border: none;
     cursor: pointer;
+    font-family: $font-family;
 
     &--primary {
-      background-color: $indigo-500;
-      color: white;
+      background-color: $primary-accent;
+      color: $primary-dark;
       display: flex;
       align-items: center;
       gap: 8px;
 
       &:hover {
-        background-color: $indigo-400;
+        opacity: 0.85;
       }
     }
 
     &--secondary {
-      background-color: $bg-slate-800;
-      color: $primary-text-color;
-      border: 1px solid $border-slate-700;
+      background-color: $color-FFFFFF;
+      color: $primary-dark;
+      border: 1px solid $color-E6E6E6;
 
       &:hover {
-        background-color: $bg-slate-700;
+        background-color: $color-F5F5F5;
+      }
+    }
+  }
+
+  &__stat-card {
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__stat-label {
+    color: $neutral-dark;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
+  }
+
+  &__stat-value {
+    font-size: $font-size-p1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+
+    &--positive {
+      color: $color-income;
+    }
+  }
+
+  &__assets-card {
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    overflow: hidden;
+    margin-top: 32px;
+  }
+
+  &__assets-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid $color-F5F5F5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__assets-title {
+    font-size: $font-size-p2;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+  }
+
+  &__table {
+    width: 100%;
+    text-align: left;
+    border-collapse: collapse;
+    font-size: $font-size-btn;
+
+    thead {
+      color: $neutral-dark;
+      font-size: 12px;
+      font-weight: $font-weight-500;
+    }
+
+    th {
+      padding: 16px 32px;
+    }
+
+    tbody {
+      tr {
+        border-top: 1px solid $color-F5F5F5;
+        transition: background-color 0.2s;
+
+        &:hover {
+          background-color: $color-F5F5F5;
+        }
+      }
+    }
+
+    td {
+      padding: 20px 32px;
+    }
+  }
+
+  &__ticker-link {
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+    text-decoration: none;
+
+    &:hover {
+      color: $primary-accent;
+    }
+  }
+
+  &__table-price {
+    font-weight: $font-weight-600;
+    color: $primary-dark;
+  }
+
+  &__table-change {
+    font-size: 12px;
+    font-weight: $font-weight-500;
+
+    &--positive {
+      color: $color-income;
+    }
+
+    &--negative {
+      color: $color-expense;
+    }
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-medium;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    z-index: 1000;
+    min-width: 180px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid $color-E6E6E6;
+  }
+
+  &__dropdown-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: $font-weight-500;
+    color: $primary-dark;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: $color-F5F5F5;
+    }
+
+    &--danger {
+      color: $color-expense;
+
+      &:hover {
+        background-color: rgba(229, 115, 115, 0.1);
       }
     }
   }
@@ -139,32 +336,33 @@
   }
 
   &__stat-card {
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 16px;
-    padding: 16px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   &__stat-label {
-    color: $text-slate-400;
-    font-size: 11px;
+    color: $neutral-dark;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-500;
   }
 
   &__stat-value {
-    font-size: 24px;
-    font-weight: 600;
-    margin-top: 4px;
-    color: $secondary-text-color;
+    font-size: $font-size-p1;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
 
     &--positive {
-      color: $emerald-400;
-      font-size: 20px;
+      color: $color-income;
     }
   }
 
   &__stat-description {
     font-size: 12px;
-    color: $text-slate-500;
+    color: $neutral-dark;
     margin-top: 4px;
   }
 
@@ -181,8 +379,8 @@
     border-radius: 4px;
 
     &--positive {
-      color: $emerald-400;
-      background-color: rgba(6, 78, 59, 0.3);
+      color: $color-income;
+      background-color: rgba(151, 246, 117, 0.1);
     }
   }
 
@@ -190,7 +388,7 @@
     font-size: 12px;
 
     &--positive {
-      color: $emerald-400;
+      color: $color-income;
     }
   }
 
@@ -199,18 +397,18 @@
   }
 
   &__holdings-card {
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
-    border-radius: 16px;
+    background-color: $color-FFFFFF;
+    border-radius: $border-radius-large;
     overflow: hidden;
   }
 
   &__holdings-header {
-    padding: 16px;
-    border-bottom: 1px solid $border-slate-800;
+    padding: 24px 32px;
+    border-bottom: 1px solid $color-F5F5F5;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    background-color: $color-FFFFFF;
   }
 
   &__holdings-title-group {
@@ -220,35 +418,15 @@
   }
 
   &__holdings-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: $secondary-text-color;
-  }
-
-  &__add-btn-small {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background-color: $indigo-500;
-    color: white;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s;
-
-    &:hover {
-      background-color: $indigo-400;
-    }
+    font-size: $font-size-p2;
+    font-weight: $font-weight-600;
+    color: $primary-dark;
   }
 
   &__filter-input {
-    background-color: $bg-slate-950;
-    border: 1px solid $border-slate-700;
-    color: $primary-text-color;
+    background-color: $color-F5F5F5;
+    border: 1px solid $color-E6E6E6;
+    color: $primary-dark;
     font-size: 12px;
     border-radius: 8px;
     padding: 6px 12px;
@@ -257,11 +435,11 @@
 
     &:focus {
       outline: none;
-      border-color: $indigo-500;
+      border-color: $primary-accent;
     }
 
     &::placeholder {
-      color: $text-slate-400;
+      color: $neutral-dark;
     }
   }
 
@@ -273,35 +451,33 @@
     width: 100%;
     text-align: left;
     border-collapse: collapse;
-    font-size: 12px;
-    color: $primary-text-color;
+    font-size: $font-size-btn;
+    color: $primary-dark;
 
     thead {
-      background-color: rgba(2, 6, 23, 0.5);
-      color: $text-slate-400;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 500;
+      background-color: $color-F5F5F5;
+      color: $neutral-dark;
+      font-size: 12px;
+      font-weight: $font-weight-500;
     }
 
     th {
-      padding: 12px 16px;
+      padding: 16px 20px;
     }
 
     tbody {
       tr {
-        border-top: 1px solid $border-slate-800;
+        border-top: 1px solid $color-F5F5F5;
         transition: background-color 0.2s;
 
         &:hover {
-          background-color: rgba(30, 41, 59, 0.5);
+          background-color: $color-F5F5F5;
         }
       }
     }
 
     td {
-      padding: 12px 16px;
+      padding: 16px 20px;
     }
   }
 
@@ -322,36 +498,35 @@
   &__ticker-icon {
     width: 32px;
     height: 32px;
-    border-radius: 6px;
-    background-color: $bg-slate-800;
+    border-radius: 8px;
+    background-color: $color-F5F5F5;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
     font-weight: 700;
-    color: $text-slate-400;
+    color: $neutral-dark;
   }
 
   &__ticker-link {
-    font-weight: 700;
-    color: rgba(203, 213, 225, 1);
+    font-weight: $font-weight-600;
+    color: $primary-dark;
     text-decoration: none;
     transition: color 0.2s;
 
     &:hover {
-      color: $indigo-400;
-      text-decoration: underline;
+      color: $primary-accent;
     }
   }
 
   &__ticker-name {
     font-size: 10px;
-    color: $text-slate-500;
+    color: $neutral-dark;
   }
 
   &__table-price {
-    font-weight: 500;
-    color: rgba(203, 213, 225, 1);
+    font-weight: $font-weight-500;
+    color: $primary-dark;
     display: block;
   }
 
@@ -361,22 +536,32 @@
     margin-top: 2px;
 
     &--positive {
-      color: $emerald-400;
+      color: $color-income;
     }
 
     &--negative {
-      color: $rose-400;
+      color: $color-expense;
     }
   }
 
   &__table-value {
-    font-weight: 500;
-    color: rgba(203, 213, 225, 1);
+    font-weight: $font-weight-500;
+    color: $primary-dark;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  &__table-cost-basis {
+    font-size: 14px;
+    font-weight: $font-weight-300;
+    color: $neutral-dark;
+    margin-top: 2px;
   }
 
   &__table-yield {
-    font-weight: 500;
-    color: rgba(203, 213, 225, 1);
+    font-weight: $font-weight-500;
+    color: $primary-dark;
   }
 
   &__table-yield-on-cost {
@@ -385,19 +570,19 @@
     border-radius: 4px;
     display: inline-block;
     margin-top: 2px;
-    color: $indigo-300;
-    background-color: rgba(49, 46, 129, 0.3);
+    color: $neutral-dark;
+    background-color: $color-F5F5F5;
   }
 
   &__table-return {
     font-weight: 500;
 
     &--positive {
-      color: $emerald-400;
+      color: $color-income;
     }
 
     &--negative {
-      color: $rose-400;
+      color: $color-expense;
     }
   }
 
@@ -407,15 +592,14 @@
     border-radius: 4px;
     display: inline-block;
     margin-top: 2px;
+    background-color: $color-F5F5F5;
 
     &--positive {
-      color: $emerald-400;
-      background-color: rgba(6, 78, 59, 0.3);
+      color: $color-income;
     }
 
     &--negative {
-      color: $rose-400;
-      background-color: rgba(127, 29, 29, 0.3);
+      color: $color-expense;
     }
   }
 
@@ -427,7 +611,7 @@
   }
 
   &__action-btn {
-    color: $text-slate-500;
+    color: $neutral-dark;
     background: none;
     border: none;
     cursor: pointer;
@@ -441,8 +625,8 @@
     justify-content: center;
 
     &:hover {
-      color: $indigo-400;
-      background-color: rgba(99, 102, 241, 0.1);
+      color: $primary-dark;
+      background-color: $color-F5F5F5;
     }
   }
 
@@ -451,10 +635,10 @@
     top: 100%;
     right: 0;
     margin-top: 8px;
-    background-color: $bg-slate-900;
-    border: 1px solid $border-slate-800;
+    background-color: $color-FFFFFF;
+    border: 1px solid $color-E6E6E6;
     border-radius: 12px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
     z-index: 1000;
     min-width: 160px;
     padding: 6px;
@@ -470,7 +654,7 @@
     padding: 8px 12px;
     font-size: 12px;
     font-weight: 500;
-    color: $primary-text-color;
+    color: $primary-dark;
     background: none;
     border: none;
     border-radius: 6px;
@@ -480,29 +664,29 @@
     font-family: inherit;
 
     &:hover {
-      background-color: $bg-slate-800;
-      color: $indigo-400;
+      background-color: $color-F5F5F5;
+      color: $primary-dark;
     }
 
     &--danger {
-      color: $rose-400;
+      color: $color-expense;
 
       &:hover {
-        background-color: rgba(225, 29, 72, 0.1);
-        color: $rose-400;
+        background-color: rgba(229, 115, 115, 0.1);
+        color: $color-expense;
       }
     }
   }
 
   &__holdings-footer {
     padding: 12px 16px;
-    border-top: 1px solid $border-slate-800;
-    background-color: rgba(2, 6, 23, 0.3);
+    border-top: 1px solid $color-F5F5F5;
+    background-color: $color-FFFFFF;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 11px;
-    color: $text-slate-400;
+    color: $neutral-dark;
   }
 
   &__pagination {
@@ -513,13 +697,13 @@
   &__pagination-btn {
     background: none;
     border: none;
-    color: $text-slate-400;
+    color: $neutral-dark;
     font-size: 11px;
     cursor: pointer;
     transition: color 0.2s;
 
     &:hover:not(:disabled) {
-      color: $secondary-text-color;
+      color: $primary-dark;
     }
 
     &:disabled {
